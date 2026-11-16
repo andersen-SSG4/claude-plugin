@@ -1,5 +1,5 @@
 {
-  "name": "claude-plugin",
+  "name": "andersen-util",
   "owner": { "name": "Andersen" },
   "metadata": {
     "description": "Claude Code plugins for everyday dev work"

@@ -1,4 +1,4 @@
-# claude-plugin
+# andersen-util
 
 A Claude Code plugin marketplace.
 
@@ -14,10 +14,10 @@ On older versions:
 
 ```
 /plugin marketplace add andersen-SSG4/claude-plugin
-/plugin install <plugin-name>@claude-plugin
+/plugin install <plugin-name>@andersen-util
 ```
 
-To pick up new versions later, run `/plugin marketplace update claude-plugin`.
+To pick up new versions later, run `/plugin marketplace update andersen-util`.
 
 ## Plugins
 
