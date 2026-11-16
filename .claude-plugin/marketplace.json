@@ -1,0 +1,15 @@
+{
+  "name": "claude-plugin",
+  "owner": { "name": "Andersen" },
+  "metadata": {
+    "description": "Claude Code plugins for everyday dev work"
+  },
+  "plugins": [
+    {
+      "name": "browse-haiku",
+      "source": "./plugins/browse-haiku",
+      "description": "Drive your real browser through a cheap Haiku runner agent, with reusable per-user site playbooks",
+      "version": "1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "browse-haiku",
+  "version": "1.0.0",
+  "description": "Drive your real browser through a cheap Haiku runner agent, with reusable per-user site playbooks",
+  "author": { "name": "Andersen" }
+}
