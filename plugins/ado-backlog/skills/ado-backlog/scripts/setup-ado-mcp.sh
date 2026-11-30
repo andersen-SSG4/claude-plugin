@@ -17,8 +17,9 @@ config_get() {
 config_set_if_empty() {
   if [ -n "$(config_get "$1")" ]; then return 0; fi
   mkdir -p "$(dirname "$CONFIG")"
-  if [ -f "$CONFIG" ] && /usr/bin/grep -q "^$1=" "$CONFIG"; then
-    sed -i '' "s/^$1=.*/$1=$2/" "$CONFIG" 2>/dev/null || sed -i "s/^$1=.*/$1=$2/" "$CONFIG"
+  if [ -f "$CONFIG" ] && grep -q "^$1=" "$CONFIG"; then
+    # Rewrite via a temp file: portable across BSD (macOS) and GNU (Linux, Git Bash) sed.
+    sed "s/^$1=.*/$1=$2/" "$CONFIG" > "$CONFIG.tmp" && mv "$CONFIG.tmp" "$CONFIG"
   else
     printf '%s=%s\n' "$1" "$2" >> "$CONFIG"
   fi
@@ -56,7 +57,18 @@ if [ -z "$NODE_MAJOR" ] || [ "$NODE_MAJOR" -lt 20 ]; then
   exit 1
 fi
 
-if "$CLAUDE_BIN" mcp add --scope user ado -- npx -y @azure-devops/mcp "$ORG"; then
+add_server() {
+  case "$(uname -s 2>/dev/null)" in
+    MINGW*|MSYS*|CYGWIN*)
+      # Native Windows: stdio servers launched with npx need the "cmd /c" wrapper.
+      # MSYS_NO_PATHCONV stops Git Bash from rewriting "/c" into a drive path.
+      MSYS_NO_PATHCONV=1 "$CLAUDE_BIN" mcp add --scope user ado -- cmd /c npx -y @azure-devops/mcp "$ORG" ;;
+    *)
+      "$CLAUDE_BIN" mcp add --scope user ado -- npx -y @azure-devops/mcp "$ORG" ;;
+  esac
+}
+
+if add_server; then
   config_set_if_empty organization "$ORG"
   echo "ADDED: 'ado' MCP server for organization '$ORG' (user scope). Saved to $CONFIG."
   echo "Restart Claude Code so the ado tools load. The first ADO call may open a Microsoft sign-in in the browser."
