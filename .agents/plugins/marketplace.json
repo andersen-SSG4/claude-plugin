@@ -1,0 +1,20 @@
+{
+  "name": "andersen-util",
+  "interface": {
+    "displayName": "andersen-util"
+  },
+  "plugins": [
+    {
+      "name": "ado-backlog",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ado-backlog"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

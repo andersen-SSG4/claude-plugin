@@ -7,11 +7,24 @@ description: Draft and create Azure DevOps backlog items through the ADO MCP ser
 
 You turn the user's request into backlog items that follow the format, show them as a draft, and create them in Azure DevOps only after the user approves.
 
-The format is in `templates/backlog-item.md`, next to this file. Read it before drafting. If `~/.claude/ado-backlog/TEMPLATE.md` exists, use that instead; it lets a user try format changes without editing the plugin.
+## Which app you are in
+
+This skill runs in Claude Code and in Codex (including the ChatGPT desktop app). Pick the matching values once and use them everywhere below:
+
+| | Claude Code | Codex / ChatGPT desktop |
+|---|---|---|
+| `<data>` (per-user folder) | `~/.claude/ado-backlog` | `~/.codex/ado-backlog` (`$CODEX_HOME/ado-backlog` when `CODEX_HOME` is set) |
+| `<client>` (setup script flag) | `claude` | `codex` |
+| CLI | `claude` (or `"$CLAUDE_CODE_EXECPATH"` when `claude` isn't on `PATH`) | `codex` (or `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex` on macOS when `codex` isn't on `PATH`) |
+| Asking the user to choose | `AskUserQuestion` with options | your question tool if you have one, otherwise a short numbered list of options in chat, then wait for the answer |
+
+The ADO tools are written below by their short names (`wit_work_item_write`, `work`, ...). Your app may show them with a prefix such as `mcp__ado__`.
+
+The format is in `templates/backlog-item.md`, next to this file. Read it before drafting. If `<data>/TEMPLATE.md` exists, use that instead; it lets a user try format changes without editing the plugin.
 
 ## Per-user defaults
 
-Nothing organization-specific ships with this plugin. Each user's defaults live in `~/.claude/ado-backlog/config`, outside the plugin so updates never overwrite it. It holds one `key=value` per line; every key is optional:
+Nothing organization-specific ships with this plugin. Each user's defaults live in `<data>/config`, outside the plugin so updates never overwrite it. It holds one `key=value` per line; every key is optional:
 
 ```
 organization=<the <org> in https://dev.azure.com/<org>>
@@ -23,23 +36,23 @@ Area path and iteration are never saved here: the area is asked every time, and 
 
 - Read it at the start. Use its values as defaults and don't ask again for anything it already has, but follow the user when they name something else in the request.
 - When a value is missing and you had to ask for it or look it up (step 0 or 1), offer once to save it there: "Save `<key>=<value>` as your default?". Write the file yourself (create the folder if needed) and change only that key.
-- If `organization` is missing but the `ado` server already exists, run `claude mcp get ado` (or `"$CLAUDE_CODE_EXECPATH" mcp get ado` when `claude` isn't on `PATH`). The organization is the argument after `@azure-devops/mcp`. Offer to save it.
+- If `organization` is missing but the `ado` server already exists, run `<CLI> mcp get ado`. The organization is the argument after `@azure-devops/mcp`. Offer to save it.
 - Never put tokens, passwords or personal data in this file.
 
 ## 0. Make sure the ADO MCP server is available
 
-Load the tools with `ToolSearch` query `select:mcp__ado__wit_work_item_write,mcp__ado__wit_work_item_link_write,mcp__ado__wit_backlog,mcp__ado__work,mcp__ado__core_list_projects,mcp__ado__core_list_project_teams,mcp__ado__wit_work_item`.
+Check that the ADO tools are available. In Claude Code, load them with `ToolSearch` query `select:mcp__ado__wit_work_item_write,mcp__ado__wit_work_item_link_write,mcp__ado__wit_backlog,mcp__ado__work,mcp__ado__core_list_projects,mcp__ado__core_list_project_teams,mcp__ado__wit_work_item`. In Codex, look for them in your tool list.
 
-If they load, go to step 1. If not, the server is missing or not running:
+If they are there, go to step 1. If not, the server is missing or not running:
 
-1. Take the organization from the per-user config. If it isn't there, ask the user with `AskUserQuestion` for it (the `<org>` in `https://dev.azure.com/<org>`). Say that you will register the `ado` MCP server at user scope with `npx -y @azure-devops/mcp <org>`. This changes their Claude Code config, so get a yes first.
+1. Take the organization from the per-user config. If it isn't there, ask the user for it (the `<org>` in `https://dev.azure.com/<org>`). Say that you will register the `ado` MCP server at user scope with `npx -y @azure-devops/mcp <org>`. This changes their Claude Code or Codex config, so get a yes first.
 2. Run the setup script that ships with this skill (it is in `scripts/` next to this file):
    ```bash
-   /bin/bash "<this skill's folder>/scripts/setup-ado-mcp.sh" "<org>"
+   /bin/bash "<this skill's folder>/scripts/setup-ado-mcp.sh" --client <client> "<org>"
    ```
-   - `ALREADY_CONFIGURED`: a server named `ado` exists but its tools did not load. Ask the user to run `/mcp` to check its status (it may have failed to start or need sign-in). Don't add a second one.
-   - `ADDED`: the script has saved the organization to the per-user config if it wasn't set. Tell the user to restart Claude Code (or reconnect with `/mcp`) and then ask again. The tools only load after that. The first ADO call may open a Microsoft sign-in in the browser. Stop here.
-   - An error: show it to the user (Node.js 20+ and the `claude` CLI are required) and stop.
+   - `ALREADY_CONFIGURED`: a server named `ado` exists but its tools did not load. Ask the user to check its status (`/mcp` in Claude Code or Codex) (it may have failed to start or need sign-in). Don't add a second one.
+   - `ADDED`: the script has saved the organization to the per-user config if it wasn't set. Tell the user to restart the app (or reconnect with `/mcp` in Claude Code) or start a new session, and then ask again. The tools only load after that. The first ADO call may open a Microsoft sign-in in the browser. Stop here.
+   - An error: show it to the user (Node.js 20+ and the `claude` or `codex` CLI are required) and stop.
 
 ## 1. Collect the target
 
@@ -47,8 +60,8 @@ Work out, starting from the per-user config and reusing anything already known i
 
 - **Project**: from the user, or `core_list_projects` (use `projectNameFilter`). Confirm when more than one matches.
 - **Team**: `core_list_project_teams` with `mine: true`. If there is exactly one, use it; otherwise ask.
-- **Area path: always ask.** Even if the request or an earlier batch suggests one, confirm it with `AskUserQuestion` for every batch. Offer as options the area paths you can find: the team's areas from `work` action `get_team_settings`, and areas the user mentioned. The user can type another one in "Other". If the batch has both `[FE]` and `[BE]` items, ask whether they go to the same area or which area each layer goes to. Never fill an area the user hasn't chosen.
-- **Iteration: active sprint by default.** Get it with `work` action `list_team_iterations` with `timeframe: "current"`, and use it for every item unless the user names another iteration. If there is no active sprint, ask the user with `AskUserQuestion`. Offer the upcoming iterations from `work` action `list_team_iterations` (without `timeframe`), plus "Team backlog (no sprint)", which uses the team's backlog iteration from `get_team_settings`.
+- **Area path: always ask.** Even if the request or an earlier batch suggests one, ask the user to choose it for every batch. Offer as options the area paths you can find: the team's areas from `work` action `get_team_settings`, and areas the user mentioned. The user can also type another one. If the batch has both `[FE]` and `[BE]` items, ask whether they go to the same area or which area each layer goes to. Never fill an area the user hasn't chosen.
+- **Iteration: active sprint by default.** Get it with `work` action `list_team_iterations` with `timeframe: "current"`, and use it for every item unless the user names another iteration. If there is no active sprint, ask the user to choose. Offer the upcoming iterations from `work` action `list_team_iterations` (without `timeframe`), plus "Team backlog (no sprint)", which uses the team's backlog iteration from `get_team_settings`.
 - **Work item types**: `wit_backlog` action `list` shows the team's backlog levels. The process decides the requirement type: **Product Backlog Item** (Scrum) or **User Story** (Agile). Use the type names the project actually has. Before creating a Bug, check with `wit_work_item` action `get_type` that it has `Microsoft.VSTS.TCM.ReproSteps`.
 
 Don't invent area paths, iterations, parent IDs or people. If the user names an existing parent, read it with `wit_work_item` action `get` to confirm it exists and is the right type.

@@ -1,0 +1,19 @@
+{
+  "name": "ado-backlog",
+  "version": "0.3.0",
+  "description": "Draft and create Azure DevOps backlog items through the ADO MCP server, and set that server up if it is missing",
+  "author": { "name": "Andersen" },
+  "repository": "https://github.com/andersen-SSG4/claude-plugin",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "ADO Backlog",
+    "shortDescription": "Draft and create Azure DevOps backlog items",
+    "developerName": "Andersen",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Write"],
+    "defaultPrompt": [
+      "Create backlog items for this bug report",
+      "Break this spec down into FE and BE PBIs"
+    ]
+  }
+}
