@@ -1,7 +1,7 @@
 {
-  "name": "andersen-util",
+  "name": "ctwodash-util",
   "interface": {
-    "displayName": "andersen-util"
+    "displayName": "ctwodash-util"
   },
   "plugins": [
     {

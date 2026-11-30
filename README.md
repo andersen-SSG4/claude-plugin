@@ -1,6 +1,8 @@
-# andersen-util
+# ctwodash-util
 
 A plugin marketplace for Claude Code and for Codex (including the ChatGPT desktop app).
+
+> **Renamed:** this marketplace used to be called `andersen-util`. If you added it under that name, remove it and add it again (see [Moving from andersen-util](#moving-from-andersen-util)).
 
 ## Install in Claude Code
 
@@ -14,10 +16,10 @@ On older versions:
 
 ```
 /plugin marketplace add andersen-SSG4/claude-plugin
-/plugin install <plugin-name>@andersen-util
+/plugin install <plugin-name>@ctwodash-util
 ```
 
-To pick up new versions later, run `/plugin marketplace update andersen-util`.
+To pick up new versions later, run `/plugin marketplace update ctwodash-util`.
 
 ## Install in Codex or the ChatGPT desktop app
 
@@ -25,14 +27,34 @@ Only `ado-backlog` is available in Codex (see the table below). In a terminal:
 
 ```
 codex plugin marketplace add andersen-SSG4/claude-plugin
-codex plugin add ado-backlog@andersen-util
+codex plugin add ado-backlog@ctwodash-util
 ```
 
 Or, after adding the marketplace, install it from `/plugins` in the Codex CLI or the Plugins tab in the app. Start a new session afterwards so the skill loads.
 
 On macOS, if `codex` isn't on your `PATH`, the ChatGPT desktop app bundles it at `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`.
 
-To pick up new versions later, run `codex plugin marketplace upgrade andersen-util`. If the plugin doesn't update, run `codex plugin add ado-backlog@andersen-util` again. To uninstall, run `codex plugin remove ado-backlog@andersen-util`.
+To pick up new versions later, run `codex plugin marketplace upgrade ctwodash-util`. If the plugin doesn't update, run `codex plugin add ado-backlog@ctwodash-util` again. To uninstall, run `codex plugin remove ado-backlog@ctwodash-util`.
+
+## Moving from andersen-util
+
+The repo is the same, but existing installs are still registered under the old name. Re-add the marketplace so plugins install and update as `@ctwodash-util`. Your saved data (playbooks, ado-backlog config) isn't affected.
+
+Claude Code:
+
+```
+/plugin marketplace remove andersen-util
+/plugin marketplace add andersen-SSG4/claude-plugin
+/plugin install <plugin-name>@ctwodash-util
+```
+
+Codex:
+
+```
+codex plugin marketplace remove andersen-util
+codex plugin marketplace add andersen-SSG4/claude-plugin
+codex plugin add ado-backlog@ctwodash-util
+```
 
 ## Plugins
 
