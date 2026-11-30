@@ -10,6 +10,12 @@
       "source": "./plugins/browse-haiku",
       "description": "Drive your real browser through a cheap Haiku runner agent, with reusable per-user site playbooks",
       "version": "1.0.0"
+    },
+    {
+      "name": "ado-backlog",
+      "source": "./plugins/ado-backlog",
+      "description": "Draft and create Azure DevOps backlog items through the ADO MCP server, and set that server up if it is missing",
+      "version": "0.2.0"
     }
   ]
 }
