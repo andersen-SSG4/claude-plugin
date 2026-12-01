@@ -1,0 +1,17 @@
+{
+  "description": "Block ADO work item writes whose title breaks the [FE]/[BE]/[FT] format",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__ado__wit_work_item_write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/check-title.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

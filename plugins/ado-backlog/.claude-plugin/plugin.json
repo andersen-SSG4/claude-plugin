@@ -1,6 +1,6 @@
 {
   "name": "ado-backlog",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Draft and create Azure DevOps backlog items through the ADO MCP server, and set that server up if it is missing",
   "author": { "name": "Andersen" }
 }

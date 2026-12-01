@@ -15,7 +15,7 @@
       "name": "ado-backlog",
       "source": "./plugins/ado-backlog",
       "description": "Draft and create Azure DevOps backlog items through the ADO MCP server, and set that server up if it is missing",
-      "version": "0.3.0"
+      "version": "0.4.0"
     }
   ]
 }

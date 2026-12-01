@@ -105,6 +105,8 @@ Create top-down so parents exist before children.
 
 If a call fails (for example, a field that doesn't exist in this process, or a rule on a required field), stop, show the error, fix that item, and continue. Don't retry blindly, and don't re-create items that already succeeded.
 
+The plugin's title hook checks every `wit_work_item_write` call before it runs and blocks one whose title breaks the format: a Feature needs `[FT]`; a PBI, User Story, Bug or Task needs `[FE]` or `[BE]`; the text after the prefix must be 60 characters or fewer with no trailing period. A blocked call creates nothing. Fix the title the reason names, tell the user if it changes what they approved, and call again. Don't route around the hook with another tool.
+
 ## 4. Report
 
 List every created item as `#<id> <type> — <title>` with its link, `https://dev.azure.com/<org>/<project>/_workitems/edit/<id>`, grouped under its Feature. Then:
