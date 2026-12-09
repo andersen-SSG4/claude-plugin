@@ -1,6 +1,6 @@
 ---
 name: ado-backlog
-description: Draft and create Azure DevOps backlog items through the ADO MCP server, in the team's format ([FE]/[BE] PBIs and Bugs, [FT] Features for bigger work, with objective, screenshot/design, repro steps and business logic). Sets up the ADO MCP server first if it is not configured. Use when the user asks to create, add, write up or break down backlog items, PBIs, user stories, bugs, features or tasks in Azure DevOps / ADO, or to turn notes, a spec, a bug report or a conversation into backlog items.
+description: Draft and create Azure DevOps backlog items through the ADO MCP server, in the team's format ([FE]/[BE] PBIs and Bugs, [FT] Features for bigger work, with objective, screenshot/design, repro steps, business logic and testing resource). Sets up the ADO MCP server first if it is not configured. Use when the user asks to create, add, write up or break down backlog items, PBIs, user stories, bugs, features or tasks in Azure DevOps / ADO, or to turn notes, a spec, a bug report or a conversation into backlog items.
 ---
 
 # Create Azure DevOps backlog items
@@ -73,10 +73,11 @@ Don't invent area paths, iterations, parent IDs or people. If the user names an 
    - Bug reports become Bugs; new behaviour and changes become PBIs / User Stories.
    - Work that needs several items to deliver one outcome (more than a single FE/BE pair) gets an `[FT]` Feature as their parent, unless the user names an existing Feature to use.
 2. **Title** every item with its prefix and a concise outcome (60 characters or fewer after the prefix).
-3. **Body**: for an `[FT]` Feature, write one short paragraph or less describing what it delivers. For PBIs / Stories and Bugs, fill Objective, Screenshot / Design, Business logic and, for Bugs, Repro steps, in the format's layout.
+3. **Body**: for an `[FT]` Feature, write one short paragraph or less describing what it delivers. For PBIs / Stories and Bugs, fill Objective, Screenshot / Design, Business logic, Testing resource and, for Bugs, Repro steps, in the format's layout.
    - Screenshot / Design: embed the image or design links the user gave. The ADO MCP cannot upload files, so for a local file or an image pasted in chat, write "To be attached: <file name>" and remember it for the report. Never invent a link.
    - Repro steps: use the user's steps. If they are missing or incomplete for a Bug, ask for them, or write what you can and mark the gaps `[needs repro]`.
    - Business logic: state the rules as a numbered list. Where the request doesn't say something, write your best reading and mark it `[assumption]` so the user can see it.
+   - Testing resource: what a tester needs to reach and exercise the change: platform, account role, active role (academic career, institution, period), course / class / session, the item and the state it must be in, how to set up the scenario (who does each step), and prerequisites. Use the format's Testing resource checklist to decide which lines this feature area needs. Use what the user gave; where it is missing, write your best reading marked `[assumption]` or mark the line `[needs testing resource]`. Drop lines that don't apply. Name test accounts or say where they are kept; never put passwords, tokens or real students' personal data in the item.
    - Leave priority, severity, estimates and assignees empty unless the user gives them.
 4. **Show the draft** as a tree: each `[FT]` Feature with its children under it, then items without a parent. For each item, show type, title, area, iteration and the full body. End with the count by type and the list of files to attach by hand.
 5. **Get approval.** Ask the user to approve, edit or drop items. Creating work items is visible to the whole team, so **never create anything before an explicit approval** of this draft. Revise and re-show until approved.
