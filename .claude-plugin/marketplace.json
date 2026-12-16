@@ -21,7 +21,7 @@
       "name": "ado-pr",
       "source": "./plugins/ado-pr",
       "description": "Create Azure DevOps pull requests with their PBIs linked like the web page does, and backfill the links existing PRs miss",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ]
 }

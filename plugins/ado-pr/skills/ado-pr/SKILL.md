@@ -28,6 +28,8 @@ This skill runs in Claude Code and in Codex (including the ChatGPT desktop app).
 
 The ADO tools are written below by their short names (`repo_pull_request_write`, ...). Your app may show them with a prefix such as `mcp__ado__`. If the `ado` MCP server isn't set up, the `ado-backlog` plugin can register it. Without it, use the `az repos pr` commands given as fallbacks below.
 
+Pass `project` (the project name or ID; the script prints both) on **every** ADO tool call, including `wit_work_item_link_write` and `repo_pull_request_write`. Many tools take it as optional, but without it the server stops and asks the user to pick the project in a dialog.
+
 ## The lookup script
 
 `scripts/find-work-items.mjs`, next to this file, needs git, Node.js 20+, and Azure DevOps credentials: `AZURE_DEVOPS_EXT_PAT`, or a signed-in `az` CLI (`az login`). It reads the organization, project and repository from the git remote. Run it from inside the repository:
@@ -62,7 +64,7 @@ Show the script's list. Don't link everything blindly:
 1. For each source branch, push it if it isn't on the remote, then run the script with `--source` and `--target`.
 2. Show a draft for each PR: source → target, title, description, and the work items to link with their titles. One question can cover a batch. If the user already said what to create and that you may approve or complete it, the draft is a notice, not a question, but still list the work items.
 3. Create it with `repo_pull_request_write`:
-   - `action: "create"`, `repositoryId` (from the script), `sourceRefName` and `targetRefName` as `refs/heads/<branch>`, `title`, `description`
+   - `action: "create"`, `project`, `repositoryId` (from the script), `sourceRefName` and `targetRefName` as `refs/heads/<branch>`, `title`, `description`
    - `workItems`: the chosen IDs, **space-separated** (for example `"1234 1235"`)
 
    Fallback: `az repos pr create --source-branch <b> --target-branch <b> --title "..." --description "..." --work-items <id> <id>`.
@@ -75,9 +77,9 @@ Show the script's list. Don't link everything blindly:
 1. List the PRs: `repo_pull_request` action `list` with `targetRefName: "refs/heads/<branch>"` and `status: "All"` (or what the user asked for). Fallback: `az repos pr list --target-branch <b> --status all`.
 2. Run the script with `--pr <id>` for each one. It reads the PR's own commits, so it works for merged PRs too.
 3. Show a table: PR, source branch, work items already linked, work items found but not linked (with sources), and PRs with nothing found.
-4. With the user's OK, link the missing ones: `wit_work_item_link_write` action `link_to_pull_request` with `workItemId`, `pullRequestId`, `projectId` and `repositoryId`. Fallback: `az repos pr work-item add --id <pr> --work-items <id> <id>`.
-   - Linking a work item after its PR completed doesn't trigger the merge-commit link. For a completed PR, also add what Azure DevOps would have added: for each work item where `mergeCommitLinked` is false (re-run the script after linking), use `wit_work_item_link_write` action `add_artifact_link` with `linkType: "Fixed in Commit"` and `commitId: <mergeCommit>`, plus `projectId` and `repositoryId`. Pass the full SHA.
-   - If an earlier run added a `Branch` link to the target branch, offer to remove it so the work item matches a browser-made PR: `wit_work_item_link_write` action `unlink`, `type: "artifact"`, `url: vstfs:///Git/Ref/<projectId>%2F<repositoryId>%2FGB<url-encoded target branch>`.
+4. With the user's OK, link the missing ones: `wit_work_item_link_write` action `link_to_pull_request` with `workItemId`, `pullRequestId`, `project`, `projectId` and `repositoryId`. Fallback: `az repos pr work-item add --id <pr> --work-items <id> <id>`.
+   - Linking a work item after its PR completed doesn't trigger the merge-commit link. For a completed PR, also add what Azure DevOps would have added: for each work item where `mergeCommitLinked` is false (re-run the script after linking), use `wit_work_item_link_write` action `add_artifact_link` with `linkType: "Fixed in Commit"` and `commitId: <mergeCommit>`, plus `project`, `projectId` and `repositoryId`. Pass the full SHA.
+   - If an earlier run added a `Branch` link to the target branch, offer to remove it so the work item matches a browser-made PR: `wit_work_item_link_write` action `unlink`, `project`, `type: "artifact"`, `url: vstfs:///Git/Ref/<projectId>%2F<repositoryId>%2FGB<url-encoded target branch>`.
 5. For PRs where nothing was found, say so and ask the user. Other places may still name the work item: a team's release notes, a work-item file the team keeps per branch, or the author. Don't guess from title search alone.
 
 ## Rules
