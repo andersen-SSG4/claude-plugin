@@ -23,14 +23,15 @@ To pick up new versions later, run `/plugin marketplace update ctwodash-util`.
 
 ## Install in Codex or the ChatGPT desktop app
 
-Only `ado-backlog` is available in Codex (see the table below). In a terminal:
+`ado-backlog` and `ado-pr` are available in Codex (see the table below). In a terminal:
 
 ```
 codex plugin marketplace add andersen-SSG4/claude-plugin
 codex plugin add ado-backlog@ctwodash-util
+codex plugin add ado-pr@ctwodash-util
 ```
 
-Or, after adding the marketplace, install it from `/plugins` in the Codex CLI or the Plugins tab in the app. Start a new session afterwards so the skill loads.
+Or, after adding the marketplace, install them from `/plugins` in the Codex CLI or the Plugins tab in the app. Start a new session afterwards so the skill loads.
 
 On macOS, if `codex` isn't on your `PATH`, the ChatGPT desktop app bundles it at `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`.
 
@@ -62,6 +63,7 @@ codex plugin add ado-backlog@ctwodash-util
 |---|---|---|---|
 | [browse-haiku](plugins/browse-haiku) | Plans browser tasks in your main model and has a Haiku `browse-runner` agent carry them out in your real browser. It can save what worked as a playbook, stored per user in `~/.claude/browse-playbooks/`. | The **browse** MCP server and its browser extension, installed and paired | Claude Code only: it runs on a Haiku subagent |
 | [ado-backlog](plugins/ado-backlog) | Turns a request, notes, a spec or a bug report into Azure DevOps backlog items: `[FE]`/`[BE]` PBIs and Bugs (one per layer), grouped under an `[FT]` Feature (with a one-paragraph description) when the work is bigger. Each PBI or Bug has an objective, a screenshot or design, business logic, a testing resource (account, role / period / course / session, how to set up the scenario) and, for bugs, repro steps. It shows them as a draft and creates them through the ADO MCP server once you approve. If the `ado` MCP server is missing, it offers to register it. A hook blocks any work item write whose title breaks the `[FE]`/`[BE]`/`[FT]` format. It asks you for the area path every time, and puts items in the active sprint (or asks you when there isn't one). Your organization, project and team defaults are saved per user in `~/.claude/ado-backlog/config` (Codex: `~/.codex/ado-backlog/config`). | Node.js 20+, and access to the Azure DevOps organization | Claude Code, Codex, ChatGPT desktop app |
+| [ado-pr](plugins/ado-pr) | Creates Azure DevOps pull requests with their work items linked, the way the web "New pull request" page links them. The API and the ADO MCP server link only the IDs you pass. Before creating a PR, a script finds the work items linked to the source branch and to the PR's commits, plus `#123` / `AB#123` mentions in commit messages, and the skill passes them as `workItems`. It can also check existing PRs into a branch (merged ones too) and link what they miss. When it sets autocomplete into an integration branch, it turns off work item state transitions. | Node.js 20+, git, and `az login` or `AZURE_DEVOPS_EXT_PAT`. The `ado` MCP server is optional: without it, the skill uses `az repos` | Claude Code, Codex, ChatGPT desktop app |
 
 ## Adding a plugin
 

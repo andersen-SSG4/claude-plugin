@@ -1,0 +1,19 @@
+{
+  "name": "ado-pr",
+  "version": "0.1.0",
+  "description": "Create Azure DevOps pull requests with their PBIs linked like the web page does, and backfill the links existing PRs miss",
+  "author": { "name": "Andersen" },
+  "repository": "https://github.com/andersen-SSG4/claude-plugin",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "ADO PR",
+    "shortDescription": "Azure DevOps PRs with their work items linked",
+    "developerName": "Andersen",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Write"],
+    "defaultPrompt": [
+      "Open a PR from this branch into test with its PBIs linked",
+      "Check which PRs into merge/release are missing work item links"
+    ]
+  }
+}

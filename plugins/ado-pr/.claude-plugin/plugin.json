@@ -1,0 +1,6 @@
+{
+  "name": "ado-pr",
+  "version": "0.1.0",
+  "description": "Create Azure DevOps pull requests with their PBIs linked like the web page does, and backfill the links existing PRs miss",
+  "author": { "name": "Andersen" }
+}
